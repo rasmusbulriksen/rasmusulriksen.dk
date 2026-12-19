@@ -9,6 +9,13 @@ const email = 'rbu@rasmusulriksen.dk';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{name}</title>
     <meta name="description" content={name} />
+    <script is:inline>
+      (function () {
+        var t = 'dark';
+        try { t = localStorage.getItem('theme') || 'dark'; } catch (e) {}
+        document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+      })();
+    </script>
   </head>
   <body>
     <main>
@@ -16,11 +23,48 @@ const email = 'rbu@rasmusulriksen.dk';
       <h1>{name}</h1>
       <a href={`mailto:${email}`}>{email}</a>
     </main>
+    <button id="theme-toggle" type="button" aria-label="Switch to light theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+      </svg>
+    </button>
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var btn = document.getElementById('theme-toggle');
+        function sync() {
+          var light = root.dataset.theme === 'light';
+          btn.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme');
+        }
+        sync();
+        btn.addEventListener('click', function () {
+          var next = root.dataset.theme === 'light' ? 'dark' : 'light';
+          root.dataset.theme = next;
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          sync();
+        });
+      })();
+    </script>
   </body>
 </html>
 
 <style is:global>
-  :root { color-scheme: dark; }
+  :root, :root[data-theme='dark'] {
+    color-scheme: dark;
+    --bg: #000;
+    --fg: #fff;
+    --line: rgba(255, 255, 255, 0.28);
+  }
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --bg: #fff;
+    --fg: #111;
+    --line: rgba(0, 0, 0, 0.28);
+  }
   *, *::before, *::after { box-sizing: border-box; }
   html, body {
     height: 100%;
@@ -30,8 +74,8 @@ const email = 'rbu@rasmusulriksen.dk';
   }
   body {
     font-family: system-ui, sans-serif;
-    background: #000;
-    color: #fff;
+    background: var(--bg);
+    color: var(--fg);
   }
   main {
     height: 100dvh;
@@ -50,4 +94,23 @@ const email = 'rbu@rasmusulriksen.dk';
   }
   h1 { margin: 0; font-size: 2rem; font-weight: 600; }
   a { color: inherit; font-size: 1.1rem; text-underline-offset: 4px; }
+  #theme-toggle {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+  }
+  #theme-toggle:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+  #theme-toggle svg { grid-area: 1 / 1; }
+  :root[data-theme='dark'] .icon-moon,
+  :root[data-theme='light'] .icon-sun { display: none; }
 </style>
